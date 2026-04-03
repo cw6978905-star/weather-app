@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>WEATHER_OS // STANDALONE</title>
+    <style>
+        /* UI DESIGN: CYBERPUNK TERMINAL */
+        body {
+            background-color: #050505;
+            color: #00f3ff;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            text-transform: uppercase;
+        }
+        .terminal-box {
+            border: 1px solid #00f3ff;
+            padding: 40px;
+            background: rgba(0, 243, 255, 0.05);
+            box-shadow: 0 0 20px #00f3ff, inset 0 0 10px #00f3ff;
+            width: 380px;
+        }
+        input {
+            background: #000;
+            border: 1px solid #00f3ff;
+            color: #00f3ff;
+            padding: 12px;
+            width: 70%;
+            outline: none;
+            margin-bottom: 15px;
+        }
+        button {
+            background: #00f3ff;
+            color: #000;
+            border: none;
+            padding: 12px 15px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        button:hover {
+            box-shadow: 0 0 15px #00f3ff;
+            background: #fff;
+        }
+        #display {
+            margin-top: 25px;
+            border-top: 1px dashed #00f3ff;
+            padding-top: 20px;
+            min-height: 100px;
+        }
+        .loading { color: #ff0055; animation: blink 1s infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+    </style>
+</head>
+<body>
+
+<div class="terminal-box">
+    <h2>> SYSTEM.WEATHER_v2.0</h2>
+    <p>> INPUT_CITY_NAME:</p>
+    <input type="text" id="cityInput" placeholder="SCANNING...">
+    <button onclick="fetchWeather()">SCAN</button>
+
+    <div id="display">
+        <p>STATUS: SYSTEM_READY</p>
+    </div>
+</div>
+
+<script>
+    // 1. PASTE YOUR KEY HERE
+    const API_KEY = "0760c10280fd35a1744d4da0868fd5b8";
+
+    async function fetchWeather() {
+        const city = document.getElementById('cityInput').value;
+        const display = document.getElementById('display');
+        
+        if (!city) {
+            display.innerHTML = "<p style='color: #ff0055;'>ERROR: NO_INPUT_DETECTED</p>";
+            return;
+        }
+
+        display.innerHTML = "<p class='loading'>UPLOADING_COORDINATES...</p>";
+
+        // 2. FETCHING DIRECTLY FROM OPENWEATHER
+        const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`;
+
+        try {
+            const response = await fetch(url);
+            const data = await response.json();
+
+            if (response.ok) {
+                display.innerHTML = `
+                    <p>TARGET: ${data.name}</p>
+                    <p>TEMP: <span style="font-size: 1.8em;">${Math.round(data.main.temp)}°C</span></p>
+                    <p>INTEL: ${data.weather[0].description}</p>
+                    <p>HUMIDITY: ${data.main.humidity}%</p>
+                `;
+            } else {
+                display.innerHTML = `<p style="color: #ff0055;">ERROR: ${data.message.toUpperCase()}</p>`;
+            }
+        } catch (error) {
+            display.innerHTML = `<p style="color: #ff0055;">FATAL_ERROR: CONNECTION_TIMEOUT</p>`;
+        }
+    }
+</script>
+
+</body>
+</html>
